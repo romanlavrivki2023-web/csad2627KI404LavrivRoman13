@@ -1,0 +1,20 @@
+digraph uart_tx {
+  rankdir=LR; bgcolor=white; pad=0.3; nodesep=0.6; ranksep=1.0; splines=true;
+  node [shape=Mrecord, style=filled, fontname="DejaVu Sans", fontsize=12, fillcolor="#e0f2f1", color="#00796b", penwidth=1.8];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#00796b", fontcolor="#004d40", arrowsize=0.8];
+  label="uart_tx: станова машина передавача"; labelloc=t; fontname="DejaVu Sans Bold"; fontsize=14;
+  init [shape=circle, style=filled, fillcolor="#004d40", width=0.18, fixedsize=true, label=""];
+  IDLE  [label="{S_IDLE|tx = '1'}", fillcolor="#80cbc4", penwidth=2.6];
+  START [label="{S_START|tx = '0'}"];
+  DATA  [label="{S_DATA|tx = shreg(0)}"];
+  STOP  [label="{S_STOP|tx = '1'}"];
+  init -> IDLE [label="rst"];
+  IDLE -> IDLE  [label="tx_start = 0"];
+  IDLE -> START [label="tx_start = 1\nshreg <= tx_data"];
+  START -> START [label="tick_cnt < 15"];
+  START -> DATA [label="16 os_tick"];
+  DATA -> DATA [label="bit_idx < 7:\nзсув shreg"];
+  DATA -> STOP [label="bit_idx = 7"];
+  STOP -> STOP [label="tick_cnt < 15"];
+  STOP -> IDLE [label="16 os_tick / tx_done", constraint=false, style=dashed];
+}

@@ -1,0 +1,21 @@
+digraph uart_rx {
+  rankdir=LR; bgcolor=white; pad=0.3; nodesep=0.6; ranksep=1.0; splines=true;
+  node [shape=Mrecord, style=filled, fontname="DejaVu Sans", fontsize=12, fillcolor="#fbe9e7", color="#bf360c", penwidth=1.8];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#bf360c", fontcolor="#3e2723", arrowsize=0.8];
+  label="uart_rx: станова машина приймача"; labelloc=t; fontname="DejaVu Sans Bold"; fontsize=14;
+  init [shape=circle, style=filled, fillcolor="#3e2723", width=0.18, fixedsize=true, label=""];
+  IDLE  [label="{S_IDLE|очікування спаду}", fillcolor="#ffab91", penwidth=2.6];
+  START [label="{S_START|перевірка\nсередини старт-біта}"];
+  DATA  [label="{S_DATA|8 вибірок,\nshreg зсув вправо}"];
+  STOP  [label="{S_STOP|контроль\nстоп-біта}"];
+  init -> IDLE [label="rst"];
+  IDLE -> IDLE [label="rx_sync = 1"];
+  IDLE -> START [label="спад rx_sync"];
+  START -> START [label="tick_cnt < 7"];
+  START -> IDLE [label="rx_sync = 1\n(завада)", constraint=false, style=dashed];
+  START -> DATA [label="8 os_tick,\nrx_sync = 0"];
+  DATA -> DATA [label="кожні 16 os_tick"];
+  DATA -> STOP [label="8-й біт"];
+  STOP -> STOP [label="tick_cnt < 15"];
+  STOP -> IDLE [label="1 -> rx_valid\n0 -> rx_frame_err", constraint=false, style=dashed];
+}
